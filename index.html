@@ -389,10 +389,11 @@ function txList(){const q=$('fq').value.trim().toLowerCase(),t0=$('ft').value,a=
 const jid=d=>d.slice(0,7)+'.'+d.slice(8),MOOD=[_('Słaby'),_('Taki sobie'),_('W porządku'),_('Dobry'),_('Świetny')];
 let jt={},jday=null;
 function flushJ(){for(const k in jt){clearTimeout(jt[k].t);const j=jt[k];delete jt[k];$('jstate').dataset.w=1;$('jstate').textContent=_('Zapisuję…');put('journal',jid(j.d),{[k]:j.v})}}
-const nextDay=()=>addD(day,1)<FR('j')?FR('j'):addD(day,1);
+/* zadania z dziennika trafiają zawsze na dzień po otwartym wpisie */
+const nextDay=()=>addD(jday0(),1);
 function vDziennik(){const jd=jday0(),j=S.journal[jid(jd)]||{};for(const k of['proud','note']){const e=$('j-'+k);if(!jt[k]&&(jday!=jd||document.activeElement!=e)&&e.value!==(j[k]||''))e.value=j[k]||''}jday=jd;
  html($('mood'),MOOD.map((m,i)=>`<button data-act="mood" data-v="${i+1}" aria-pressed="${j.mood==i+1}">${_(m)}</button>`).join(''));
- const nx=nextDay();$('nextTitle').textContent=nx==FR('j')&&today<FR('j')?_('Do zrobienia ')+F(nx,{day:'numeric',month:'long'}):day==today?_('Do zrobienia jutro'):_('Do zrobienia: ')+(en?dayName(nx):dayName(nx).toLowerCase());
+ const nx=nextDay();$('nextTitle').textContent=nx==addD(today,1)?_('Do zrobienia jutro')+', '+F(nx,{day:'numeric',month:'long'}).replace(' ','\u00a0'):_('Do zrobienia: ')+(en?dayName(nx):dayName(nx).toLowerCase());
  const ts=tasksOn(nx);html($('nextTasks'),ts.length?`<ul>${ts.map(t=>trow(t)).join('')}</ul>`:'<p class="mut">'+_('Jeszcze nic nie zaplanowano.')+'</p>')}
 /* protokół na rok */
 const LEN=365;
